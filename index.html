@@ -339,6 +339,22 @@ window.GD_OPTIONS = {
 .simpleSkinRow::-webkit-scrollbar-track,.simpleEmojiGrid::-webkit-scrollbar-track{background:transparent}
 #morteRewarded{background:linear-gradient(145deg,#ffd166,#ff8a00);color:#2a1600;margin-bottom:12px;width:100%}
 </style>
+<style id="wv-rank-fade-css">
+/*WV_RANKING_TRANSPARENTE_CSS*/
+:root{--wv-rank-opacity:.62}
+body .leader,body #rank{transition:opacity .8s ease,transform .8s ease!important}
+body .leader.wv-rank-on{opacity:var(--wv-rank-opacity)!important;transform:none!important;pointer-events:auto!important}
+body .leader.wv-rank-off{opacity:0!important;transform:translateX(8px)!important;pointer-events:none!important}
+body #rank{background:rgba(5,10,25,.34)!important;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+body #rank.wv-rank-on{opacity:var(--wv-rank-opacity)!important;transform:none!important;pointer-events:auto!important}
+body #rank.wv-rank-off{opacity:0!important;transform:translateX(-8px)!important;pointer-events:none!important}
+#wvRankBtn{position:fixed;z-index:9;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(5,10,25,.38);color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:.55;transition:opacity .4s ease;padding:0}
+#wvRankBtn:hover,#wvRankBtn:active{opacity:1}
+body.wv-rank-snake #wvRankBtn{right:max(6px,env(safe-area-inset-right));top:max(52px,calc(env(safe-area-inset-top) + 46px))}
+body.wv-rank-tank #wvRankBtn{right:10px;top:108px}
+@media(max-width:760px){body.wv-rank-snake #wvRankBtn{top:max(50px,calc(env(safe-area-inset-top) + 44px))}}
+/*WV_RANKING_TRANSPARENTE_CSS_END*/
+</style>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -489,7 +505,7 @@ let gameMode='infinito';
 function isInfinite(){return gameMode==='infinito'}
 const BAKED_DIFFICULTY="normal";let difficulty='normal';
 /*config fixa do jogo (sem painel no portal)*/
-const OWNER_DEFAULTS={minCoins:5,championBonus:250,pointsPerCoin:45,sizePerCoin:14,rapidoSeconds:[150,90,60,60],torneioSeconds:[480,300,240,180],aiCount:19,aggression:1,turbo:1.68,whiteBallMultiplier:2,whiteBallEnabled:true,triangle:true,x:true,skinPrices:{}};
+const OWNER_DEFAULTS={minCoins:5,championBonus:250,pointsPerCoin:45,sizePerCoin:14,rapidoSeconds:[150,90,60,60],torneioSeconds:[480,300,240,180],aiCount:19,aggression:1,turbo:1.68,whiteBallMultiplier:2,whiteBallEnabled:true,triangle:true,x:true,rankOpacity:0.62,rankShowSec:6,rankHideSec:7,skinPrices:{}};
 function sanitizeOwnerConfig(raw){
  const r=(raw&&typeof raw==='object')?raw:{};
  const num=(v,def,min,max,int)=>{let n=Number(v);if(!isFinite(n))n=def;n=Math.max(min,Math.min(max,n));return int?Math.round(n):n};
@@ -510,6 +526,9 @@ function sanitizeOwnerConfig(raw){
   whiteBallEnabled:r.whiteBallEnabled!==false,
   triangle:r.triangle!==false,
   x:r.x!==false,
+  rankOpacity:num(r.rankOpacity,0.62,0.15,1,false),
+  rankShowSec:num(r.rankShowSec,6,2,60,false),
+  rankHideSec:num(r.rankHideSec,7,2,120,false),
   skinPrices:prices
  };
 }
@@ -1937,6 +1956,50 @@ _sairArmar();
 })();
 
 })();
+</script>
+<script>
+/*WV_RANKING_TRANSPARENTE_JS*/
+(function(){
+ var el=document.querySelector('.leader')||document.getElementById('rank');
+ if(!el||document.getElementById('wvRankBtn'))return;
+ var isSnake=!!document.querySelector('.leader');
+ document.body.classList.add(isSnake?'wv-rank-snake':'wv-rank-tank');
+ function cfg(){
+  var c={rankOpacity:.62,rankShowSec:6,rankHideSec:7};
+  try{if(typeof ownerCfg!=='undefined'&&ownerCfg)Object.assign(c,ownerCfg)}catch(e){}
+  try{if(typeof CFG!=='undefined'&&CFG)Object.assign(c,CFG)}catch(e){}
+  function n(v,d,mn,mx){v=Number(v);return isFinite(v)?Math.max(mn,Math.min(mx,v)):d}
+  return{op:n(c.rankOpacity,.62,.15,1),show:n(c.rankShowSec,6,2,60),hide:n(c.rankHideSec,7,2,120)};
+ }
+ var C=cfg();
+ document.documentElement.style.setProperty('--wv-rank-opacity',C.op);
+ var btn=document.createElement('button');
+ btn.id='wvRankBtn';btn.type='button';btn.textContent='\u{1F3C6}';
+ btn.title='Ranking';btn.setAttribute('aria-label','Ranking');
+ document.body.appendChild(btn);
+ var on=true,until=Date.now()+C.show*1000;
+ function set(v){on=v;el.classList.toggle('wv-rank-on',v);el.classList.toggle('wv-rank-off',!v);btn.style.opacity=v?'.9':'.45'}
+ function showNow(){C=cfg();document.documentElement.style.setProperty('--wv-rank-opacity',C.op);set(true);until=Date.now()+C.show*1000}
+ btn.addEventListener('click',function(e){e.stopPropagation();showNow()});
+ el.addEventListener('click',function(){showNow()});
+ function active(){
+  try{if(typeof playing!=='undefined')return !!playing}catch(e){}
+  var hud=document.getElementById('hud');
+  return hud?!hud.classList.contains('hidden'):true;
+ }
+ set(true);
+ var wasActive=false;
+ setInterval(function(){
+  if(document.hidden)return;
+  if(!active()){wasActive=false;btn.style.display='none';if(on)set(false);until=Date.now()+C.show*1000;return}
+  btn.style.display='';
+  if(!wasActive){wasActive=true;showNow();return}
+  var now=Date.now();
+  if(now>=until){C=cfg();document.documentElement.style.setProperty('--wv-rank-opacity',C.op);set(!on);until=now+(on?C.show:C.hide)*1000}
+ },200);
+ window.__wvRank={show:showNow,get on(){return on},get cfg(){return C},el:el,btn:btn};
+})();
+/*WV_RANKING_TRANSPARENTE_JS_END*/
 </script>
 </body>
 </html>
