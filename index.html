@@ -338,10 +338,12 @@ window.GD_OPTIONS = {
 .simpleSkinRow::-webkit-scrollbar-thumb,.simpleEmojiGrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}
 .simpleSkinRow::-webkit-scrollbar-track,.simpleEmojiGrid::-webkit-scrollbar-track{background:transparent}
 #morteRewarded{background:linear-gradient(145deg,#ffd166,#ff8a00);color:#2a1600;margin-bottom:12px;width:100%}
-.simpleRewardedBtn{width:100%;border:0;border-radius:16px;padding:13px 12px;cursor:pointer;
- font-family:inherit;font-weight:1000;font-size:16px;color:#2a1600;
- background:linear-gradient(145deg,#ffd166,#ff8a00);box-shadow:0 6px 20px rgba(255,138,0,.35)}
-.simpleRewardedBtn:disabled{opacity:.55;cursor:default;box-shadow:none}
+/* botao de video igual ao do Tank Arena: amarelo chapado, pilula, parado
+   (sem degrade/sombra/piscar; pulso so ao faltar moeda, igual ao tanque) */
+.simpleRewardedBtn{display:block;width:fit-content;max-width:100%;margin:2px auto;
+ background:#ffd54a;color:#4a3200;border:none;border-radius:999px;
+ padding:12px 22px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+.simpleRewardedBtn:disabled{opacity:.55;cursor:default}
 .simpleSkin small.free{color:#38ef7d}
 .faceHint{float:right;color:#ffe89a;font-size:12px}
 .simpleEmoji{position:relative;padding:6px 0 4px}
@@ -350,7 +352,7 @@ window.GD_OPTIONS = {
 .simpleEmoji .fp.ownedTag{color:#7dd3fc}
 .simpleEmoji.locked{opacity:.82}
 .simpleEmoji.cantAfford .fp{color:#fca5a5}
-@keyframes wvPulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes wvPulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .simpleRewardedBtn.pulse{animation:wvPulseBtn .55s ease 3}
 .simpleSkin small.ownedTag{color:#7dd3fc}
 </style>
@@ -2020,15 +2022,21 @@ _sairArmar();
    if(!videoBtn)return;
    const wait=(typeof arenaRewardedWaitSec==='function')?arenaRewardedWaitSec():0;
    const pending=(typeof rewardPending!=='undefined'&&rewardPending);
-   videoBtn.disabled=pending||wait>0;
-   videoBtn.textContent=pending?'🎬 LOADING AD…'
+   const dis=pending||wait>0;
+   const txt=pending?'🎬 LOADING AD…'
      :(wait>0?'🎬 Video coins in '+wait+'s'
              :'🎬 Watch video, get +50 coins');
+   /* igual ao tanque: botao parado — so mexe no DOM se algo mudou
+      (reescrever o texto a cada 1s fazia o botao parecer piscar) */
+   if(videoBtn.disabled!==dis)videoBtn.disabled=dis;
+   if(videoBtn.textContent!==txt)videoBtn.textContent=txt;
  }
  if(videoBtn)videoBtn.onclick=()=>{
    if(typeof arenaWatchVideoForCoins==='function')arenaWatchVideoForCoins();
    syncVideoBtn();
  };
+ /* pulso e so o empurrao ao faltar moeda (3x, igual ao tanque) e sai sozinho */
+ if(videoBtn)videoBtn.addEventListener('animationend',()=>videoBtn.classList.remove('pulse'));
  syncVideoBtn();
  setInterval(()=>{syncVideoBtn();syncCoinsBest()},1000);
  window.__arenaSyncShop=()=>{renderSkins();renderEmojis();syncCoinsBest();syncVideoBtn()};
