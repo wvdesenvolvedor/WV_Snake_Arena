@@ -338,6 +338,21 @@ window.GD_OPTIONS = {
 .simpleSkinRow::-webkit-scrollbar-thumb,.simpleEmojiGrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}
 .simpleSkinRow::-webkit-scrollbar-track,.simpleEmojiGrid::-webkit-scrollbar-track{background:transparent}
 #morteRewarded{background:linear-gradient(145deg,#ffd166,#ff8a00);color:#2a1600;margin-bottom:12px;width:100%}
+.simpleRewardedBtn{width:100%;border:0;border-radius:16px;padding:13px 12px;cursor:pointer;
+ font-family:inherit;font-weight:1000;font-size:16px;color:#2a1600;
+ background:linear-gradient(145deg,#ffd166,#ff8a00);box-shadow:0 6px 20px rgba(255,138,0,.35)}
+.simpleRewardedBtn:disabled{opacity:.55;cursor:default;box-shadow:none}
+.simpleSkin small.free{color:#38ef7d}
+.faceHint{float:right;color:#ffe89a;font-size:12px}
+.simpleEmoji{position:relative;padding:6px 0 4px}
+.simpleEmoji .fp{display:block;font-size:10px;font-weight:1000;color:#ffe89a;line-height:1.25}
+.simpleEmoji .fp.free{color:#38ef7d}
+.simpleEmoji .fp.ownedTag{color:#7dd3fc}
+.simpleEmoji.locked{opacity:.82}
+.simpleEmoji.cantAfford .fp{color:#fca5a5}
+@keyframes wvPulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.simpleRewardedBtn.pulse{animation:wvPulseBtn .55s ease 3}
+.simpleSkin small.ownedTag{color:#7dd3fc}
 </style>
 <style id="wv-rank-fade-css">
 /*WV_RANKING_TRANSPARENTE_CSS*/
@@ -382,7 +397,8 @@ body.wv-rank-tank #wvRankBtn{right:10px;top:108px}
     <canvas id="simplePreview" width="640" height="150" aria-label="Your snake preview"></canvas>
     <div class="simpleLabel">🐍 Your snake <span id="simpleCoins" class="simpleCoins"></span></div>
     <div id="simpleSkinRow" class="simpleSkinRow"></div>
-    <div class="simpleLabel">😎 Your face</div>
+    <button type="button" id="simpleRewardedBtn" class="simpleRewardedBtn">🎬 Watch video, get +50 coins</button>
+    <div class="simpleLabel">😎 Your face <span class="faceHint">6 free • others 10–30 coins</span></div>
     <div id="simpleEmojiGrid" class="simpleEmojiGrid"></div>
     <div class="simpleLabel">✏️ Your name</div>
     <input id="simpleNameInput" class="simpleNameInput" type="text" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your name">
@@ -428,6 +444,7 @@ body.wv-rank-tank #wvRankBtn{right:10px;top:108px}
       <div>⚪ <b>Big white ball:</b> appears once per game and doubles the size of whoever eats it.</div>
       <div>🟢 <b>BOOST portal:</b> grow and gain turbo. 🔴 <b>PUNISH portal:</b> shrink and slow down for a few seconds.</div>
       <div>⚡ <b>Bonus TURBO button:</b> appears in the corner; tap it to speed up for 3 seconds.</div>
+      <div>🪙 <b>Coins:</b> earn coins by playing, or tap <b>Watch video, get +50 coins</b> on the home screen. Spend coins on new snakes (3 free) and faces (6 free, the rest only 10–30 coins).</div>
       <div>🛡️ <b>Shield:</b> blocks 1 hit. ⚡ <b>Turbo</b> and 🌩️ <b>Lightning</b> make you faster. ⭐ <b>Star</b> grows you, 💎 <b>Crystal</b> is rare and gives coins, 🌑 <b>Blackout</b> slows nearby rivals.</div>
       <div>🐸 <b>Critters:</b> 🪳 cockroach, 🦗 cricket, 🐸 frog and 🍄 mushroom appear now and then — eat them to grow.</div>
       <div>↩️ <b>Back / Esc:</b> press back on mobile or Esc on PC and the game asks <b>“Leave the game?”</b> — STAY keeps playing, LEAVE goes to the menu (in the menu, it leaves). With the shop open, back just closes it.</div>
@@ -616,7 +633,7 @@ const countryOptions=[
 ];
 
 /*WV_THEMES_ARENA*/
-const BAKED_THEMES={"neon": [{"id": "neonrosa", "name": "Neon Pink", "emoji": "💗", "colors": ["#ff2ea6", "#7c3aed", "#22d3ee"], "price": 0}, {"id": "neonverde", "name": "Neon Green", "emoji": "💚", "colors": ["#00ff88", "#003b2f"], "price": 0}, {"id": "neonazul", "name": "Neon Blue", "emoji": "💙", "colors": ["#00c2ff", "#001e5a", "#ffffff"], "price": 0}, {"id": "neonroxo", "name": "Neon Purple", "emoji": "💜", "colors": ["#a855f7", "#ec4899"], "price": 0}, {"id": "neonlaranja", "name": "Neon Orange", "emoji": "🧡", "colors": ["#ff7a00", "#ffe600", "#7c2d12"], "price": 0}, {"id": "neonamarelo", "name": "Neon Yellow", "emoji": "💛", "colors": ["#facc15", "#111827"], "price": 0}, {"id": "neonvermelho", "name": "Neon Red", "emoji": "❤️", "colors": ["#ff1744", "#ffffff"], "price": 0}, {"id": "neonciano", "name": "Neon Cyan", "emoji": "🩵", "colors": ["#22d3ee", "#0f172a", "#a5f3fc"], "price": 0}, {"id": "neonlima", "name": "Neon Lime", "emoji": "🍋‍🟩", "colors": ["#a3e635", "#365314"], "price": 0}, {"id": "neonmagenta", "name": "Neon Magenta", "emoji": "🩷", "colors": ["#e879f9", "#312e81"], "price": 0}, {"id": "neonouro", "name": "Neon Gold", "emoji": "✨", "colors": ["#f59e0b", "#fff7cc", "#92400e"], "price": 0}, {"id": "neonarcoiris", "name": "Neon Rainbow", "emoji": "🌈", "colors": ["#ef4444", "#facc15", "#22c55e", "#3b82f6"], "price": 0}]};
+const BAKED_THEMES={"neon": [{"id": "neonrosa", "name": "Neon Pink", "emoji": "💗", "colors": ["#ff2ea6", "#7c3aed", "#22d3ee"], "price": 0}, {"id": "neonverde", "name": "Neon Green", "emoji": "💚", "colors": ["#00ff88", "#003b2f"], "price": 60}, {"id": "neonazul", "name": "Neon Blue", "emoji": "💙", "colors": ["#00c2ff", "#001e5a", "#ffffff"], "price": 0}, {"id": "neonroxo", "name": "Neon Purple", "emoji": "💜", "colors": ["#a855f7", "#ec4899"], "price": 70}, {"id": "neonlaranja", "name": "Neon Orange", "emoji": "🧡", "colors": ["#ff7a00", "#ffe600", "#7c2d12"], "price": 80}, {"id": "neonamarelo", "name": "Neon Yellow", "emoji": "💛", "colors": ["#facc15", "#111827"], "price": 90}, {"id": "neonvermelho", "name": "Neon Red", "emoji": "❤️", "colors": ["#ff1744", "#ffffff"], "price": 100}, {"id": "neonciano", "name": "Neon Cyan", "emoji": "🩵", "colors": ["#22d3ee", "#0f172a", "#a5f3fc"], "price": 110}, {"id": "neonlima", "name": "Neon Lime", "emoji": "🍋‍🟩", "colors": ["#a3e635", "#365314"], "price": 120}, {"id": "neonmagenta", "name": "Neon Magenta", "emoji": "🩷", "colors": ["#e879f9", "#312e81"], "price": 140}, {"id": "neonouro", "name": "Neon Gold", "emoji": "✨", "colors": ["#f59e0b", "#fff7cc", "#92400e"], "price": 480}, {"id": "neonarcoiris", "name": "Neon Rainbow", "emoji": "🌈", "colors": ["#ef4444", "#facc15", "#22c55e", "#3b82f6"], "price": 450}]};
 let gameTheme='neon';/*arena unica: itens de poder genericos, sem tema na tela*/
 const THEME_EMOJIS={};
 function themeList(t){const l=(BAKED_THEMES&&BAKED_THEMES[t])||[];return Array.isArray(l)?l:[]}
@@ -650,8 +667,31 @@ THEME_KEYS.forEach(t=>{
 });
 applySkinPrices();
 
-/*ARENA_SIMPLES: cobras sem tema (cores/skins reaproveitadas)*/
-const ARENA_SIMPLE_SKIN_IDS=['wv','neonFire','rainbow','galaxia','oceano','lava','floresta','ouro','rosaNeon','gelo','porDoSol','cyber','algodaoDoce','toxico','meiaNoite','neonrosa','neonverde','neonazul','neonroxo','neonlaranja','neonamarelo','neonvermelho','neonciano','neonlima','neonmagenta','neonouro','neonarcoiris'];
+/*ARENA_SIMPLES: loja de cobrinhas — 3 gratis simples, resto com moedas.
+   Moedas jogando (fim de partida + cristal) ou vendo video (rewarded).*/
+const ARENA_SKIN_PRICES={wv:0,neonrosa:0,neonazul:0,
+ neonverde:60,neonroxo:70,neonlaranja:80,neonamarelo:90,neonvermelho:100,
+ neonciano:110,neonlima:120,neonmagenta:140,floresta:160,algodaoDoce:180,
+ oceano:200,gelo:220,lava:240,rosaNeon:260,porDoSol:280,neonFire:300,
+ toxico:320,galaxia:340,meiaNoite:360,cyber:380,rainbow:420,
+ neonarcoiris:450,neonouro:480,ouro:500};
+const ARENA_SIMPLE_SKIN_IDS=Object.keys(ARENA_SKIN_PRICES)
+  .sort((a,b)=>ARENA_SKIN_PRICES[a]-ARENA_SKIN_PRICES[b]);
+const ARENA_FREE_SKIN_IDS=ARENA_SIMPLE_SKIN_IDS.filter(id=>ARENA_SKIN_PRICES[id]===0);
+skinDefs.forEach(sk=>{if(sk.id in ARENA_SKIN_PRICES){sk.price=ARENA_SKIN_PRICES[sk.id];
+  SKIN_DEFAULT_PRICES[sk.id]=sk.price}});
+/*migracao: antes as neon eram gratis e entravam sozinhas no owned;
+  mantem gratis (3) + as que ja eram pagas e foram compradas*/
+try{
+  if(!localStorage.getItem('arena_shop_v2')){
+    const OLD_PAID=['neonFire','rainbow','galaxia','oceano','lava','floresta',
+      'ouro','rosaNeon','gelo','porDoSol','cyber','algodaoDoce','toxico','meiaNoite'];
+    owned=owned.filter(id=>ARENA_FREE_SKIN_IDS.includes(id)||OLD_PAID.includes(id));
+    ARENA_FREE_SKIN_IDS.forEach(id=>{if(!owned.includes(id))owned.push(id)});
+    localStorage.setItem('arena_shop_v2','1');
+    localStorage.setItem('wv_snake_owned',JSON.stringify(owned));
+  }
+}catch(e){}
 function arenaSimpleSkins(){return ARENA_SIMPLE_SKIN_IDS.map(id=>skinDefs.find(s=>s.id===id)).filter(Boolean)}
 function themeOptions(){return arenaSimpleSkins().map(s=>({id:s.id,name:s.name}))}
 function themeDefaultId(){return 'wv'}
@@ -877,7 +917,7 @@ const ARENA_PERSONA_FACES={
  cautious:["🥺","😳","🫣","😬","🙂","😌","🤓","🧐","😇","🥸","🫢","🤫","😶","🐰","🐭"],
  collector:["🤑","😋","🤤","😍","🥰","🤩","😺","🐸","🐷","🐼","😊","🥳","😻","🐹","🌝"],
  erratic:["🤪","😜","😝","🙃","🫠","🥴","😵‍💫","🤡","👾","🙈","🙉","🙊","🤯","👽","🎃"]};
-let arenaFaceDeck=[];function arenaSanitizeName(v){return [...String(v||'').replace(/[<>&"'`\\/\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim()].slice(0,14).join('').trim()}let arenaPlayerName=arenaSanitizeName(localStorage.getItem('arena_name')||'');let arenaPlayerEmoji=localStorage.getItem('arena_emoji')||'😎';if(!ARENA_HEAD_EMOJIS.includes(arenaPlayerEmoji))arenaPlayerEmoji='😎';
+let arenaFaceDeck=[];function arenaSanitizeName(v){return [...String(v||'').replace(/[<>&"'`\\/\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim()].slice(0,14).join('').trim()}let arenaPlayerName=arenaSanitizeName(localStorage.getItem('arena_name')||'');const ARENA_FREE_FACES=['😀','🙂','😎','😉','😂','👀'];const ARENA_SPECIAL_FACES=['🤑','🤩','🥳','🥸','🤠','😈','👿','💀','☠️','🤡','👹','👺','👻','👽','👾','🤖','🦄','🎃','🌚','🌝'];const ARENA_ANIMAL_FACES=['😺','😸','😹','😻','😼','😽','🙀','😿','😾','🙈','🙉','🙊','🦁','🐯','🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐷','🐵','🐸'];function arenaFacePrice(e){if(ARENA_FREE_FACES.includes(e))return 0;if(ARENA_SPECIAL_FACES.includes(e))return 30;if(ARENA_ANIMAL_FACES.includes(e))return 20;return 10}let arenaOwnedFaces=null;try{arenaOwnedFaces=JSON.parse(localStorage.getItem('arena_faces_owned')||'null')}catch(e){}if(!Array.isArray(arenaOwnedFaces)){arenaOwnedFaces=ARENA_FREE_FACES.slice();const _cur=localStorage.getItem('arena_emoji');if(_cur&&ARENA_HEAD_EMOJIS.includes(_cur)&&!arenaOwnedFaces.includes(_cur))arenaOwnedFaces.push(_cur);try{localStorage.setItem('arena_faces_owned',JSON.stringify(arenaOwnedFaces))}catch(e){}}arenaOwnedFaces=arenaOwnedFaces.filter(e=>ARENA_HEAD_EMOJIS.includes(e));ARENA_FREE_FACES.forEach(e=>{if(!arenaOwnedFaces.includes(e))arenaOwnedFaces.push(e)});function arenaSaveFaces(){try{localStorage.setItem('arena_faces_owned',JSON.stringify(arenaOwnedFaces))}catch(e){}}let arenaPlayerEmoji=localStorage.getItem('arena_emoji')||'😎';if(!ARENA_HEAD_EMOJIS.includes(arenaPlayerEmoji))arenaPlayerEmoji='😎';
 function arenaPickFace(persona){
  if(!arenaFaceDeck.length)arenaFaceDeck=shuffleArr(ARENA_HEAD_EMOJIS.filter(e=>e!==arenaPlayerEmoji));/*a cara escolhida e do jogador*/
  const pool=ARENA_PERSONA_FACES[persona]||[];
@@ -1136,6 +1176,29 @@ function updateFloatTexts(dt){
 let gdReady=false,adInFlight=false,adSawPause=false,pendingAfterAd=null,pendingAdType=null;
 let lastInterstitialAt=0,interstitialCount=0,adPausedGame=false,adMutedGain=null,adCustomWasPlaying=false;
 let lastEarnedCoins=0,rewardDoubled=false,rewardPending=false;
+let rewardMode=null;/*double dobra a partida | coins video da loja*/
+const REWARDED_COINS=50,REWARDED_COOLDOWN_MS=60000;
+function arenaRewardedWaitSec(){
+  const last=Number(localStorage.getItem('arena_rewarded_at')||0);
+  return Math.max(0,Math.ceil((last+REWARDED_COOLDOWN_MS-Date.now())/1000));
+}
+function grantRewardedCoins(){
+  coins+=REWARDED_COINS;
+  try{localStorage.setItem('arena_rewarded_at',String(Date.now()))}catch(e){}
+  saveStore();updateStoreNumbers();
+  if(window.__arenaSyncShop)window.__arenaSyncShop();
+  showToast('🪙 +'+REWARDED_COINS+' coins!');
+}
+function arenaWatchVideoForCoins(){
+  if(rewardPending)return;
+  const wait=arenaRewardedWaitSec();
+  if(wait>0){showToast('🎬 Video coins again in '+wait+'s');return}
+  if(!gdAvailable()){showToast('Ad not available right now.');return}
+  rewardMode='coins';rewardPending=true;updateRewardedBtn();
+  if(window.__arenaSyncShop)window.__arenaSyncShop();
+  if(!showPortalAd('rewarded',null)){rewardPending=false;rewardMode=null;
+    updateRewardedBtn();if(window.__arenaSyncShop)window.__arenaSyncShop()}
+}
 const MIDROLL_MIN_INTERVAL_MS=90000;
 function gdAvailable(){try{return !!(gdReady&&window.gdsdk&&typeof window.gdsdk.showAd==='function')}catch(e){return false}}
 function muteForAd(){
@@ -1161,8 +1224,10 @@ function finishAdFlow(){
   pendingAfterAd=null;pendingAdType=null;adInFlight=false;adSawPause=false;
   unmuteAfterAd();
   if(type==='rewarded'){
-    if(rewardPending&&!rewardDoubled)showToast('Ad not completed — no bonus this time.');
-    rewardPending=false;updateRewardedBtn();
+    if(rewardPending&&(rewardMode==='coins'||(rewardMode==='double'&&!rewardDoubled)))
+      showToast('Ad not completed — no coins this time.');
+    rewardPending=false;rewardMode=null;updateRewardedBtn();
+    if(window.__arenaSyncShop)window.__arenaSyncShop();
   }
   if(after)after();
   else if(adPausedGame){adPausedGame=false;if(playing&&paused&&!autoPaused)setPaused(false)}
@@ -1188,7 +1253,8 @@ window.__wvGdEvent=function(event){
     if(adInFlight||pendingAfterAd)finishAdFlow();
     else{unmuteAfterAd();if(adPausedGame){adPausedGame=false;if(playing&&paused&&!autoPaused)setPaused(false)}}
   }else if(event.name==='SDK_REWARDED_WATCH_COMPLETE'){
-    if(rewardPending)grantDoubleCoins();
+    if(rewardPending&&rewardMode==='coins'){grantRewardedCoins();rewardMode=null}
+    else if(rewardPending)grantDoubleCoins();
   }
 };
 (window.__wvGdQueue||[]).forEach(ev=>window.__wvGdEvent(ev));window.__wvGdQueue=[];
@@ -1215,7 +1281,7 @@ function startWithAd(kind){
   /* kind: 'preroll' na primeira partida, 'midroll' nas seguintes */
   showPortalAd(kind,()=>{reset()});
 }
-window.WV_PORTAL_ADS={showPortalAd,grantDoubleCoins,
+window.WV_PORTAL_ADS={showPortalAd,grantDoubleCoins,arenaWatchVideoForCoins,grantRewardedCoins,
   get ready(){return gdReady},get inFlight(){return adInFlight},
   get lastEarned(){return lastEarnedCoins},get doubled(){return rewardDoubled}};
 
@@ -1864,11 +1930,12 @@ _sairArmar();
 (function(){
  const skinRow=$('simpleSkinRow'),emojiGrid=$('simpleEmojiGrid'),preview=$('simplePreview');
  if(!skinRow||!emojiGrid)return;
+ if(!arenaOwnedFaces.includes(arenaPlayerEmoji)){arenaPlayerEmoji='😎';localStorage.setItem('arena_emoji',arenaPlayerEmoji)}
  const savedSkin=localStorage.getItem('arena_skin');
  if(savedSkin&&ARENA_SIMPLE_SKIN_IDS.includes(savedSkin)&&(owned.includes(savedSkin)||(getSkin(savedSkin).price||0)===0)){
    playerCountryId=savedSkin;selectedSkin=savedSkin;
-   if(playerCountrySelect)playerCountrySelect.value=savedSkin;
- }
+ }else{playerCountryId='wv';selectedSkin='wv'}
+ if(playerCountrySelect)playerCountrySelect.value=selectedSkin;
  function drawPreview(phase){
    if(!preview)return;const c=preview.getContext('2d'),W2=preview.width,H2=preview.height;
    c.clearRect(0,0,W2,H2);c.lineCap='round';c.lineJoin='round';
@@ -1899,10 +1966,13 @@ _sairArmar();
      const isOwned=owned.includes(skin.id)||(skin.price||0)===0;
      const b=document.createElement('button');b.type='button';
      b.className='simpleSkin'+(selectedSkin===skin.id?' selected':'');
-     b.innerHTML='<canvas></canvas><b>'+skin.name+'</b>'+(isOwned?'':'<small>🪙 '+skin.price+'</small>');
+     b.innerHTML='<canvas></canvas><b>'+skin.name+'</b>'+
+       ((skin.price||0)===0?'<small class="free">FREE</small>'
+        :(isOwned?'<small class="ownedTag">✓ YOURS</small>'
+                 :'<small>🪙 '+skin.price+'</small>'));
      b.onclick=()=>{
        if(!isOwned){
-         if(coins<skin.price){showToast('Not enough coins. Play more to unlock.');return}
+         if(coins<skin.price){showToast('🪙 Need '+(skin.price-coins)+' more coins — watch a video or play!');return}
          coins-=skin.price;owned.push(skin.id);showToast('🐍 '+skin.name+' unlocked!');
        }
        selectedSkin=skin.id;playerCountryId=skin.id;
@@ -1917,14 +1987,51 @@ _sairArmar();
  }
  function renderEmojis(){
    emojiGrid.innerHTML='';
-   ARENA_HEAD_EMOJIS.forEach(e=>{
-     const b=document.createElement('button');b.type='button';b.textContent=e;
-     b.className='simpleEmoji'+(arenaPlayerEmoji===e?' selected':'');
-     b.onclick=()=>{arenaPlayerEmoji=e;localStorage.setItem('arena_emoji',e);renderEmojis();drawPreview(phase)};
+   const ordered=ARENA_HEAD_EMOJIS.slice().sort((a,b)=>
+     arenaFacePrice(a)-arenaFacePrice(b)||ARENA_HEAD_EMOJIS.indexOf(a)-ARENA_HEAD_EMOJIS.indexOf(b));
+   ordered.forEach(e=>{
+     const price=arenaFacePrice(e),isOwned=arenaOwnedFaces.includes(e);
+     const b=document.createElement('button');b.type='button';
+     b.className='simpleEmoji'+(arenaPlayerEmoji===e?' selected':'')+(isOwned?'':' locked')+(!isOwned&&coins<price?' cantAfford':'');
+     b.dataset.emoji=e;b.dataset.price=price;
+     b.innerHTML=e+'<small class="fp'+(price===0?' free':(isOwned?' ownedTag':''))+'">'+
+       (price===0?'FREE':(isOwned?'✓ YOURS':'🪙 '+price))+'</small>';
+     b.onclick=()=>{
+       if(!isOwned){
+         if(coins<price){
+           showToast('🪙 Need '+(price-coins)+' more coins — watch a video or play!');
+           const vb=$('simpleRewardedBtn');
+           if(vb){vb.scrollIntoView({block:'center',behavior:'smooth'});
+             vb.classList.remove('pulse');void vb.offsetWidth;vb.classList.add('pulse')}
+           return;
+         }
+         coins-=price;arenaOwnedFaces.push(e);arenaSaveFaces();
+         showToast(e+' Face unlocked!');
+       }
+       arenaPlayerEmoji=e;localStorage.setItem('arena_emoji',e);
+       saveStore();renderEmojis();drawPreview(phase);syncCoinsBest();
+     };
      emojiGrid.appendChild(b);
    });
  }
  renderSkins();renderEmojis();syncCoinsBest();
+ const videoBtn=$('simpleRewardedBtn');
+ function syncVideoBtn(){
+   if(!videoBtn)return;
+   const wait=(typeof arenaRewardedWaitSec==='function')?arenaRewardedWaitSec():0;
+   const pending=(typeof rewardPending!=='undefined'&&rewardPending);
+   videoBtn.disabled=pending||wait>0;
+   videoBtn.textContent=pending?'🎬 LOADING AD…'
+     :(wait>0?'🎬 Video coins in '+wait+'s'
+             :'🎬 Watch video, get +50 coins');
+ }
+ if(videoBtn)videoBtn.onclick=()=>{
+   if(typeof arenaWatchVideoForCoins==='function')arenaWatchVideoForCoins();
+   syncVideoBtn();
+ };
+ syncVideoBtn();
+ setInterval(()=>{syncVideoBtn();syncCoinsBest()},1000);
+ window.__arenaSyncShop=()=>{renderSkins();renderEmojis();syncCoinsBest();syncVideoBtn()};
  const nameInput=$('simpleNameInput');
  function syncName(fromField){
    if(nameInput&&fromField){
@@ -1951,8 +2058,14 @@ _sairArmar();
  if(snd)snd.onclick=()=>{toggleMusic();syncSound()};
  syncSound();
  window.__arenaSimples={get skin(){return selectedSkin},get emoji(){return arenaPlayerEmoji},
-   get name(){return arenaPlayerName},
-   skins:ARENA_SIMPLE_SKIN_IDS.length,faces:ARENA_HEAD_EMOJIS.length};
+   get name(){return arenaPlayerName},get coins(){return coins},
+   get owned(){return owned.slice()},
+   free:ARENA_FREE_SKIN_IDS.slice(),
+   prices:Object.assign({},ARENA_SKIN_PRICES),
+   skins:ARENA_SIMPLE_SKIN_IDS.length,faces:ARENA_HEAD_EMOJIS.length,
+   freeFaces:ARENA_FREE_FACES.slice(),
+   get ownedFaces(){return arenaOwnedFaces.slice()},
+   facePrice:e=>arenaFacePrice(e)};
 })();
 
 })();
